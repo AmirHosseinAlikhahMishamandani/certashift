@@ -4,7 +4,7 @@
 
 The default branch is main. An active ruleset requires a PR, at least one independent approving review (new commits dismiss stale approvals), review-thread resolution and approval of the latest push by someone other than its pusher. No bypass actors. Force pushes and deletion blocked. Squash-only linear history. The repository owner can change settings, so protect account access and audit rule changes.
 
-The setup PR is deliberately not merged by its author. Add a second trusted maintainer only after explicit agreement about rights and contribution review. CI status check `CI gate` should be made required in the active ruleset once it has appeared from the initial PR run. No approval bypass to bootstrap.
+The setup PR is deliberately not merged by its author. Add a second trusted maintainer only after explicit agreement about rights and contribution review. The active ruleset requires GitHub Actions' `CI gate` check to succeed with the target branch up to date. No approval bypass to bootstrap. Grant write access only to trusted maintainers; collaborators work on feature branches and independently review PRs. The private GitHub Projects board requires separate access.
 
 ## Local commands
 
@@ -26,3 +26,5 @@ The separate manual GHCR workflow is restricted to main and must be deliberately
 Future releases must verify version/commit provenance, add platform support (arm64), SBOM, vulnerability scanning, signature/attestation, and test the image on supported platforms before advertising adoption. Docker pulls are distribution signals, not unique users.
 
 Use Dependabot review for tool/action/dependency updates; do not auto-merge. Docker base tags are explicit but mutable; pin verified image digests and update policy before public releases.
+
+Repository security settings include private vulnerability reporting, dependency graph, Dependabot alerts and security updates, and secret push protection. Automated fixes still require normal PR review and CI.
