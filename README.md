@@ -64,7 +64,7 @@ The demonstration never auto-approves an actual change.
 ## Start here
 
 - [Engineering handbook](docs/index.md) and [GitHub setup register](docs/github-setup.md).
-- [Website runbook](docs/pages.md): GitHub Pages source enabled; expected site [amirhosseinalikhahmishamandani.github.io/certashift/](https://amirhosseinalikhahmishamandani.github.io/certashift/) after first successful main deployment.
+- [Website runbook](docs/pages.md): the free branded address is [certashift.github.io](https://certashift.github.io/) (initial full deployment tracked in [#29](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues/29)); [original Pages site](https://amirhosseinalikhahmishamandani.github.io/certashift/) remains the fallback.
 
 - [Engineering backlog](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues) and [maintainer roadmap board](https://github.com/users/AmirHosseinAlikhahMishamandani/projects/1) (board access may be restricted).
 - [Technical direction and trust boundary](docs/architecture.md)
