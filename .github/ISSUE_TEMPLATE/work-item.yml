@@ -1,0 +1,23 @@
+name: Work item
+description: A bounded engineering, documentation or research task
+title: "[Work item] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal and rationale
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria and tests
+      description: Include negative cases and expected outputs.
+    validations:
+      required: true

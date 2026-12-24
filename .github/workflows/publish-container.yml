@@ -1,0 +1,47 @@
+name: Publish development container (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        type: boolean
+        description: "Explicitly authorize publishing the reviewed main commit to GHCR"
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghcr-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test CLI development image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build --build-arg VCS_REF="$GITHUB_SHA" -t "$image:sha-$GITHUB_SHA" .
+          docker run --rm --network none "$image:sha-$GITHUB_SHA" --version
+          set +e
+          docker run --rm --network none "$image:sha-$GITHUB_SHA" demo
+          result=$?
+          set -e
+          test "$result" -eq 2
+      - name: Push reviewed commit image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image:sha-$GITHUB_SHA"
+          docker logout ghcr.io
