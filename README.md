@@ -61,6 +61,7 @@ The demonstration never auto-approves an actual change.
 
 ## Start here
 
+- [Engineering backlog](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues) and [maintainer roadmap board](https://github.com/users/AmirHosseinAlikhahMishamandani/projects/1) (board access may be restricted).
 - [Technical direction and trust boundary](docs/architecture.md)
 - [Roadmap and acceptance gates](docs/roadmap.md)
 - [How to develop and release](docs/development.md)
