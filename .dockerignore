@@ -1,0 +1,9 @@
+.git
+.github
+target
+.lake
+build
+dist
+__pycache__
+.env*
+*.log

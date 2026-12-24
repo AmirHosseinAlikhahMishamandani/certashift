@@ -1,0 +1,11 @@
+[package]
+name = "certashift-core"
+description = "Experimental semantic change assurance decision model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+path = "src/lib.rs"

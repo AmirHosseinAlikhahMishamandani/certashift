@@ -1,0 +1,7 @@
+name = "certashift"
+version = "0.1.0"
+defaultTargets = ["CertaShift"]
+
+[[lean_lib]]
+name = "CertaShift"
+srcDir = "proofs"

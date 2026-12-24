@@ -1,0 +1,104 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo run --locked -p certashift-cli -- --version
+      - name: Demo must not auto-approve
+        run: |
+          set +e
+          cargo run --locked -p certashift-cli -- demo
+          result=$?
+          set -e
+          test "$result" -eq 2
+  lean:
+    name: Lean model checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "true"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Reject placeholders and print theorem dependencies
+        run: |
+          if grep -REnw 'sorry|admit|axiom|native_decide' proofs --include='*.lean'; then
+            echo "Unreviewed proof escape hatch detected"
+            exit 1
+          fi
+          lake env lean proofs/CertaShift.lean | tee /tmp/lean-theorems.txt
+          if grep -F 'sorryAx' /tmp/lean-theorems.txt; then exit 1; fi
+  fixtures:
+    name: Synthetic fixture checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_fixtures.py
+  container:
+    name: Container smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: docker build --build-arg VCS_REF="$GITHUB_SHA" -t certashift:ci .
+      - run: docker run --rm --network none certashift:ci --version
+      - name: Demo must exit for review
+        run: |
+          set +e
+          docker run --rm --network none certashift:ci demo
+          result=$?
+          set -e
+          test "$result" -eq 2
+  gate:
+    name: CI gate
+    if: ${{ always() }}
+    needs: [rust, lean, fixtures, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Fail unless every job succeeded
+        env:
+          RUST_RESULT: ${{ needs.rust.result }}
+          LEAN_RESULT: ${{ needs.lean.result }}
+          FIXTURES_RESULT: ${{ needs.fixtures.result }}
+          CONTAINER_RESULT: ${{ needs.container.result }}
+        run: |
+          test "$RUST_RESULT" = success
+          test "$LEAN_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+          test "$CONTAINER_RESULT" = success
