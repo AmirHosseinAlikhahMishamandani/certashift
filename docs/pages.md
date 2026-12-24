@@ -13,6 +13,8 @@ node --test scripts/test_site_demo.cjs
 python3 -m http.server 8000 --directory website
 ```
 
+For browser regression checks, use a separate environment with `python3 -m pip install playwright==1.62.0`, then `python3 -m playwright install --with-deps chromium webkit` and `python3 scripts/check_mobile.py`. The test serves only the checked-out static assets on loopback, uses both Chromium and WebKit at 320, 375, 390, 414, 768 and 1280 CSS pixels, checks all four pages for overflow/clipping, the architecture/benchmark figures, the focusable engineering table, touch/desktop navigation, and all three scenario outcomes. The required Website checks job runs it; a failure blocks the aggregate CI gate. Browser emulation is not testing physical iOS/Android hardware or a production verifier. Test evidence is tracked in [#24](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues/24).
+
 Open http://localhost:8000/ (for preview only). Check the overview, platform, engineering and documentation pages on desktop and mobile; check the three scenario choices with keyboard and pointer. The static validation ensures relative URL compatibility and local/docs links. JS scenario outputs mirror the known fixture; they are not live proof or computed benchmark results. The proposed benchmark corpus chart is explicitly a design target.
 
 ## Publish
@@ -39,7 +41,7 @@ The publisher runs on its main pushes, daily, or manual dispatch on its main. It
 3. The Pages workflow runs on main push, validates the site and uploads a Pages artifact. Its deployment job runs only on main with scoped Pages and OIDC permissions. No PR deploys. Do not grant PR workflows write access.
 4. Verify the Pages deployment run, public site, all navigation and deployed commit; close issue #24 when verified.
 
-Original site address: https://amirhosseinalikhahmishamandani.github.io/certashift/ (desktop site and main deployment confirmed on 2026-12-24; mobile verification remains outstanding).
+Original site address: https://amirhosseinalikhahmishamandani.github.io/certashift/ (desktop site and main deployment confirmed on 2026-12-24; browser viewport regression evidence tracked in #24).
 
 Repository Pages settings: https://github.com/AmirHosseinAlikhahMishamandani/certashift/settings/pages
 
@@ -47,7 +49,7 @@ The original publishing source is configured and its first reviewed merge and su
 
 ### Branded deployment verification
 
-After the publisher PR is merged, verify the [publisher Actions run](https://github.com/certashift/certashift.github.io/actions), root URL, HTTPS, all four pages, keyboard/mobile behavior, and [source.json](https://certashift.github.io/source.json) against the recorded canonical commit. Verify the repository homepage points to the full branded site; do not set it before the branded deployment is confirmed. Keep [publisher issue #1](https://github.com/certashift/certashift.github.io/issues/1), [parent issue #29](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues/29) and the relevant #24 verification work open until acceptance criteria are met. If publication is delayed, retain the functioning original Pages address. Do not edit the deployed artifact or push to main; fix source via PR and dispatch the publisher.
+The initial full branded deployment succeeded on 2026-12-24 (JST), with [run 51596352449](https://github.com/certashift/certashift.github.io/actions/runs/51596352449) and canonical source commit `e6199789bf908c94e00b3850fdd4ce6b09268bcc`. For subsequent releases, verify the [publisher Actions run](https://github.com/certashift/certashift.github.io/actions), root URL, HTTPS, all four pages, keyboard/mobile behavior, and [source.json](https://certashift.github.io/source.json) against the recorded canonical commit. Verify the repository homepage points to the full branded site; do not set it before the branded deployment is confirmed. Keep [publisher issue #1](https://github.com/certashift/certashift.github.io/issues/1), [parent issue #29](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues/29) and the relevant #24 verification work open until acceptance criteria are met. If publication is delayed, retain the functioning original Pages address. Do not edit the deployed artifact or push to main; fix source via PR and dispatch the publisher.
 
 ## Custom domain (optional)
 
