@@ -35,7 +35,8 @@ The diagram is the proposed target architecture, not implemented functionality.
 | `contracts/` | Draft contract design |
 | `examples/refunds/` | Synthetic examples: original, safe and faulty SQL |
 | `benchmarks/` | Planned reproducible benchmark protocol |
-| `docs/` | Architecture, development, governance, security and design decisions |
+| `docs/` | Wiki-style versioned architecture, development, governance and design decisions |
+| `website/` | Static GitHub Pages showcase, diagrams, engineering register and documentation navigation |
 | `.github/` | PR CI, manual container publishing, issue/PR templates |
 
 ## Try the foundation
@@ -48,6 +49,7 @@ cargo run --locked -p certashift-cli -- --help
 cargo run --locked -p certashift-cli -- demo    # intended exit 2: unresolved/review
 lake build
 python3 scripts/check_fixtures.py
+python3 scripts/check_site.py
 ```
 
 Docker (local build; no registry image is claimed to exist):
@@ -60,6 +62,9 @@ docker run --rm certashift:dev --help
 The demonstration never auto-approves an actual change.
 
 ## Start here
+
+- [Engineering handbook](docs/index.md) and [GitHub setup register](docs/github-setup.md).
+- [Website runbook](docs/pages.md): GitHub Pages source enabled; expected site [amirhosseinalikhahmishamandani.github.io/certashift/](https://amirhosseinalikhahmishamandani.github.io/certashift/) after first successful main deployment.
 
 - [Engineering backlog](https://github.com/AmirHosseinAlikhahMishamandani/certashift/issues) and [maintainer roadmap board](https://github.com/users/AmirHosseinAlikhahMishamandani/projects/1) (board access may be restricted).
 - [Technical direction and trust boundary](docs/architecture.md)

@@ -2,6 +2,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -84,10 +85,37 @@ jobs:
           result=$?
           set -e
           test "$result" -eq 2
+  ticket:
+    name: Linked work item
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_pr_ticket.py
+      - name: Validate issue reference
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_pr_ticket.py
+  website:
+    name: Website checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_site.py
+      - run: node --check website/assets/demo.js
+      - run: node --test scripts/test_site_demo.cjs
   gate:
     name: CI gate
     if: ${{ always() }}
-    needs: [rust, lean, fixtures, container]
+    needs: [rust, lean, fixtures, container, website, ticket]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -97,8 +125,12 @@ jobs:
           LEAN_RESULT: ${{ needs.lean.result }}
           FIXTURES_RESULT: ${{ needs.fixtures.result }}
           CONTAINER_RESULT: ${{ needs.container.result }}
+          WEBSITE_RESULT: ${{ needs.website.result }}
+          TICKET_RESULT: ${{ needs.ticket.result }}
         run: |
           test "$RUST_RESULT" = success
           test "$LEAN_RESULT" = success
           test "$FIXTURES_RESULT" = success
           test "$CONTAINER_RESULT" = success
+          test "$WEBSITE_RESULT" = success
+          test "$TICKET_RESULT" = success
